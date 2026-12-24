@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jogo do Milhão</title>
-<meta name="claude:search" content="Jogo de perguntas e respostas em português para seis jogadores, no estilo de programa de TV. Cada um responde dez perguntas de conhecimentos gerais, cada vez mais difíceis, valendo até um milhão. Visual azul-escuro e dourado.">
+<meta name="claude:search" content="Jogo de perguntas e respostas em português para até quinze jogadores, no estilo de programa de TV. Cada um responde dez perguntas de conhecimentos gerais, cada vez mais difíceis, valendo até um milhão. Visual azul-escuro e dourado.">
 <style>
 :root{color-scheme:dark;--bg:#050a1f;--p:#0f1d55;--g:#f4c34a;--t:#f7f5ff;--ok:#178a50;--no:#b32d3e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -39,7 +39,8 @@ dialog::backdrop{background:#000c}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const NAMES=["Gustavo","Hygor","Lara","Kaká","Ana","Guilherme"];
+const NAMES=Array.from({length:15},(_,i)=>"Jogador "+(i+1));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const PRIZE=[1000,2000,5000,10000,20000,50000,80000,132000,200000,500000];
 const LV=["Muito fácil","Fácil","Média","Difícil","Muito difícil"];
 // pergunta|correta|erradas
@@ -55,7 +56,25 @@ Qual é a estrela no centro do Sistema Solar?|Sol|Sírius|Polaris|Vega
 Que inseto produz mel?|Abelha|Formiga|Mosca|Borboleta
 Quantos lados tem um triângulo?|3|4|5|6
 Qual é o idioma oficial do Brasil?|Português|Espanhol|Inglês|Francês
-Em que estado físico está o gelo?|Sólido|Líquido|Gasoso|Plasma`,
+Em que estado físico está o gelo?|Sólido|Líquido|Gasoso|Plasma
+Quantos dedos há normalmente em uma mão humana?|5|4|6|10
+Qual destas frutas tem casca amarela quando madura e é muito associada aos macacos?|Banana|Maçã|Uva|Morango
+Quanto é 2 + 2?|4|3|5|6
+Que animal late?|Cachorro|Gato|Cavalo|Galinha
+Qual destes é usado para escrever?|Lápis|Garfo|Pente|Copo
+Quantas horas tem um dia?|24|12|20|30
+Qual animal tem tromba?|Elefante|Leão|Zebra|Macaco
+De que cor é o carvão?|Preto|Branco|Azul|Rosa
+Em que mês se comemora o Natal?|Dezembro|Novembro|Janeiro|Outubro
+Quantas rodas tem uma bicicleta comum?|2|3|4|1
+Que animal põe os ovos que mais consumimos?|Galinha|Vaca|Porco|Coelho
+Qual parte do corpo usamos para ouvir?|Orelhas|Olhos|Nariz|Joelhos
+Qual é o dia que vem depois de segunda-feira?|Terça-feira|Domingo|Quarta-feira|Sexta-feira
+Quanto é 10 - 4?|6|5|7|14
+Que peça de roupa calçamos antes do sapato?|Meia|Luva|Gorro|Cachecol
+Qual destes animais vive na água?|Peixe|Gato|Galo|Cavalo
+Quantos anos tem um século?|100|10|50|1000
+Que cor se obtém misturando azul e amarelo em tinta?|Verde|Roxo|Laranja|Marrom`,
 `Qual é o maior oceano do planeta?|Pacífico|Atlântico|Índico|Ártico
 Quem pintou a Mona Lisa?|Leonardo da Vinci|Michelangelo|Van Gogh|Picasso
 Em que continente fica a maior parte do Egito?|África|Ásia|Europa|Oceania
@@ -67,7 +86,25 @@ Qual é o maior mamífero do mundo?|Baleia-azul|Elefante-africano|Girafa|Cachalo
 Quem criou a Turma da Mônica?|Mauricio de Sousa|Ziraldo|Monteiro Lobato|Henfil
 Em que ano a frota de Cabral chegou ao Brasil?|1500|1492|1530|1822
 Quantos minutos há em duas horas?|120|100|140|200
-Qual é a moeda oficial do Japão?|Iene|Yuan|Won|Dólar`,
+Qual é a moeda oficial do Japão?|Iene|Yuan|Won|Dólar
+Qual é o maior país da América do Sul?|Brasil|Argentina|Peru|Colômbia
+A quantos graus Celsius a água pura ferve ao nível do mar?|100|90|80|120
+Qual é a capital de Portugal?|Lisboa|Porto|Coimbra|Braga
+Qual é a capital da Itália?|Roma|Milão|Veneza|Nápoles
+Quantos planetas tem o Sistema Solar?|8|7|9|10
+Qual é o maior animal terrestre?|Elefante-africano|Girafa|Rinoceronte|Hipopótamo
+Quanto é 7 x 8?|56|54|64|48
+Em que país ficam as grandes pirâmides de Gizé?|Egito|México|Grécia|Índia
+Qual esporte consagrou Pelé?|Futebol|Basquete|Vôlei|Tênis
+Que instrumento tem teclas brancas e pretas?|Piano|Violão|Flauta|Bateria
+Qual é o coletivo de abelhas?|Enxame|Alcateia|Cardume|Manada
+Quantos dias tem um ano bissexto?|366|365|364|360
+Qual órgão bombeia o sangue?|Coração|Pulmão|Fígado|Rim
+Qual é a capital do estado da Bahia?|Salvador|Recife|Fortaleza|Aracaju
+Qual é o idioma oficial da Argentina?|Espanhol|Português|Italiano|Francês
+Em que região do Brasil fica o Amazonas?|Norte|Nordeste|Sul|Sudeste
+Qual animal é conhecido como o rei da selva?|Leão|Tigre|Urso|Lobo
+Que satélite natural gira em torno da Terra?|Lua|Sol|Marte|Titã`,
 `Qual é o símbolo químico do ouro?|Au|Ag|Or|Fe
 Em que ano o ser humano pisou na Lua pela primeira vez?|1969|1961|1972|1959
 Quem escreveu “Dom Casmurro”?|Machado de Assis|José de Alencar|Jorge Amado|Eça de Queirós
@@ -79,7 +116,25 @@ Qual é o menor país do mundo em área?|Vaticano|Mônaco|San Marino|Liechtenste
 Que organela produz a maior parte do ATP em células animais?|Mitocôndria|Ribossomo|Núcleo|Lisossomo
 Em que país ficam as ruínas de Machu Picchu?|Peru|México|Bolívia|Chile
 Quem formulou a teoria da relatividade?|Albert Einstein|Isaac Newton|Niels Bohr|Galileu Galilei
-Quantos ossos tem, em geral, um ser humano adulto?|206|186|226|306`,
+Quantos ossos tem, em geral, um ser humano adulto?|206|186|226|306
+Qual é a capital da Argentina?|Buenos Aires|Córdoba|Rosário|Montevidéu
+Quem pintou o quadro “Abaporu”?|Tarsila do Amaral|Anita Malfatti|Candido Portinari|Di Cavalcanti
+Qual é a capital da Espanha?|Madri|Barcelona|Sevilha|Valência
+Qual é o símbolo químico do ferro?|Fe|F|Ir|Fr
+Quem escreveu “Romeu e Julieta”?|William Shakespeare|Miguel de Cervantes|Victor Hugo|Charles Dickens
+Em que ano terminou a Segunda Guerra Mundial?|1945|1944|1939|1950
+Em que ano foi assinada a Lei Áurea?|1888|1889|1822|1850
+Qual é o maior estado brasileiro em área?|Amazonas|Pará|Mato Grosso|Minas Gerais
+Quanto é 15% de 200?|30|15|25|35
+Qual é o planeta mais próximo do Sol?|Mercúrio|Vênus|Marte|Terra
+Quem proclamou a Independência do Brasil?|Dom Pedro I|Dom Pedro II|Tiradentes|Deodoro da Fonseca
+Qual é o maior planeta do Sistema Solar?|Júpiter|Saturno|Netuno|Urano
+Em que país fica a Torre de Pisa?|Itália|França|Espanha|Grécia
+Qual vitamina a pele produz com a luz do sol?|Vitamina D|Vitamina C|Vitamina A|Vitamina K
+Quantos graus tem um ângulo reto?|90|45|180|360
+Qual é a capital do Japão?|Tóquio|Quioto|Osaka|Hiroshima
+Quem pintou “A Noite Estrelada”?|Vincent van Gogh|Claude Monet|Salvador Dalí|Pablo Picasso
+Como se chama a passagem do estado líquido para o gasoso?|Vaporização|Fusão|Solidificação|Condensação`,
 `Em que ano caiu o Muro de Berlim?|1989|1985|1991|1979
 Qual é o elemento mais abundante, em massa, na crosta terrestre?|Oxigênio|Silício|Alumínio|Ferro
 Quem pintou o teto da Capela Sistina?|Michelangelo|Rafael|Donatello|Caravaggio
@@ -91,7 +146,25 @@ Que tratado de 1494 dividiu terras entre Portugal e Espanha?|Tordesilhas|Madri|U
 Qual é o ponto mais alto do Brasil?|Pico da Neblina|Pico da Bandeira|Pico 31 de Março|Monte Roraima
 Quem descobriu a penicilina?|Alexander Fleming|Louis Pasteur|Robert Koch|Edward Jenner
 Qual rio atravessa a cidade de Bagdá?|Tigre|Eufrates|Nilo|Jordão
-Em que ano foi promulgada a atual Constituição brasileira?|1988|1985|1967|1994`,
+Em que ano foi promulgada a atual Constituição brasileira?|1988|1985|1967|1994
+Qual é o símbolo químico do potássio?|K|P|Po|Pt
+Em que ano começou a Primeira Guerra Mundial?|1914|1918|1939|1905
+Qual é a capital da Turquia?|Ancara|Istambul|Esmirna|Antália
+Qual é o símbolo químico do sódio?|Na|So|S|Sd
+Quem escreveu “O Cortiço”?|Aluísio Azevedo|Machado de Assis|Lima Barreto|Raul Pompeia
+Em que ano Getúlio Vargas morreu?|1954|1945|1961|1937
+Qual é a capital da Nova Zelândia?|Wellington|Auckland|Christchurch|Hamilton
+Quem escreveu “Dom Quixote”?|Miguel de Cervantes|Lope de Vega|Luís de Camões|Dante Alighieri
+Quanto é 17 x 13?|221|211|231|201
+Qual é o gás mais abundante na atmosfera terrestre?|Nitrogênio|Oxigênio|Gás carbônico|Argônio
+Quem escreveu “Os Lusíadas”?|Luís de Camões|Fernando Pessoa|Gil Vicente|Eça de Queirós
+Qual foi a primeira capital do Brasil?|Salvador|Rio de Janeiro|Olinda|São Vicente
+Qual cientista propôs a seleção natural em “A Origem das Espécies”?|Charles Darwin|Gregor Mendel|Lamarck|Louis Pasteur
+Qual é a capital da Suíça, chamada de cidade federal?|Berna|Zurique|Genebra|Basileia
+Que unidade mede a resistência elétrica?|Ohm|Volt|Ampère|Watt
+Em que ano Cristóvão Colombo chegou à América?|1492|1500|1453|1519
+Qual é o maior deserto quente do mundo?|Saara|Gobi|Kalahari|Atacama
+Quem compôs as “Bachianas Brasileiras”?|Villa-Lobos|Carlos Gomes|Tom Jobim|Pixinguinha`,
 `Qual é a capital do Cazaquistão?|Astana|Almaty|Tashkent|Bishkek
 Em que ano os otomanos conquistaram Constantinopla?|1453|1492|1204|1517
 Qual é o símbolo químico do tungstênio?|W|Tu|Tg|Tn
@@ -103,24 +176,50 @@ O que encerrou a Guerra dos Trinta Anos, em 1648?|Paz de Vestfália|Tratado de U
 Quem foi a primeira pessoa a ganhar dois Prêmios Nobel?|Marie Curie|Linus Pauling|John Bardeen|Frederick Sanger
 Qual é o menor osso do corpo humano?|Estribo|Martelo|Bigorna|Vômer
 Em que ano ocorreu a Conjuração Baiana (Revolta dos Alfaiates)?|1798|1789|1817|1824
-Qual é a capital do Butão?|Thimphu|Katmandu|Daca|Vientiane`];
+Qual é a capital do Butão?|Thimphu|Katmandu|Daca|Vientiane
+Qual é a capital da Mongólia?|Ulã Bator|Astana|Bishkek|Thimphu
+Quem formulou as três leis do movimento planetário?|Johannes Kepler|Nicolau Copérnico|Tycho Brahe|Galileu Galilei
+Qual é a capital da Islândia?|Reykjavík|Oslo|Helsinque|Tallinn
+Qual é o símbolo químico do antimônio?|Sb|An|At|Sn
+Em que ano caiu o Império Romano do Ocidente?|476|395|1453|800
+Qual é a capital de Mianmar?|Naypyidaw|Yangon|Mandalay|Bangcoc
+Quem formulou o princípio da incerteza?|Werner Heisenberg|Erwin Schrödinger|Max Planck|Niels Bohr
+Em que ano foi assinada a Magna Carta?|1215|1066|1492|1348
+Quem foi o primeiro presidente do Brasil eleito pelo voto direto?|Prudente de Morais|Deodoro da Fonseca|Floriano Peixoto|Campos Sales
+Qual é o número atômico do urânio?|92|90|94|88
+Quem escreveu “Guerra e Paz”?|Liev Tolstói|Fiódor Dostoiévski|Anton Tchekhov|Máximo Górki
+Qual é a capital da Etiópia?|Adis Abeba|Nairóbi|Cartum|Asmara
+Qual é o maior osso do corpo humano?|Fêmur|Tíbia|Úmero|Fíbula
+Que revolta liderada por negros muçulmanos ocorreu em Salvador em 1835?|Revolta dos Malês|Balaiada|Sabinada|Cabanagem
+Quem escreveu “Memórias de um Sargento de Milícias”?|Manuel Antônio de Almeida|José de Alencar|Joaquim Manuel de Macedo|Visconde de Taunay
+Qual é o país sem litoral de maior área do mundo?|Cazaquistão|Mongólia|Chade|Bolívia
+Quem pintou “As Meninas”, de 1656?|Diego Velázquez|Francisco de Goya|El Greco|Rembrandt
+Qual é a unidade do SI para quantidade de substância?|Mol|Candela|Kelvin|Grama`];
 const $=id=>document.getElementById(id),money=n=>"R$ "+n.toLocaleString("pt-BR");
 let db=null,uid,owner=false,M,P,sound=true,busy=false,back1=null,err="",ac,Q,qm,loading=true;
 function build(seed){let a=seed>>>0;const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const mix=x=>{x=[...x];for(let i=x.length-1;i>0;i--){const j=rnd()*(i+1)|0;[x[i],x[j]]=[x[j],x[i]]}return x};
  const L=BANK.map(b=>mix(b.split("\n")));
  return NAMES.map((_,p)=>Array.from({length:10},(_,q)=>{const [t,...o]=L[q>>1][p*2+q%2].split("|"),m=mix(o);return[t,m,m.indexOf(o[0])]}))}
-function seats(){const s=Array(6).fill(null);if(M&&P)P.filter(x=>x.m===M.m&&NAMES[x.p]&&Array.isArray(x.ans)).sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1)).forEach(x=>{s[x.p]=s[x.p]||x});return s}
+function seats(){const s=Array(NAMES.length).fill(null);if(!M||!P)return s;
+ const l=P.filter(x=>x.m===M.m&&NAMES[x.p]&&Array.isArray(x.ans)).sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1));
+ if(M.order)NAMES.forEach((n,p)=>{s[p]=l.find(x=>x.id===M.order[p]&&x.p===p)||null});else l.forEach(x=>{s[x.p]=s[x.p]||x});s.forEach((x,p)=>{NAMES[p]=x?esc(x.n||"Jogador"):"Jogador "+(p+1)});return s}
 const done=(x,q)=>[0,1,2,3].includes(x.ans[q]);
-function turn(s){for(let q=0;q<10;q++)for(let p=0;p<6;p++)if(!done(s[p],q))return[p,q];return null}
+function turn(s){for(let q=0;q<10;q++)for(let p=0;p<NAMES.length;p++)if(s[p]&&!done(s[p],q))return[p,q];return null}
 function beep(){if(!sound)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440;g.gain.value=.1;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.09)}catch(e){}}
 function ask(msg,yes,no,fn){$("msg").textContent=msg;$("yes").textContent=yes;$("no").textContent=no;$("yes").onclick=()=>{$("dlg").close();fn()};$("no").onclick=()=>$("dlg").close();$("dlg").showModal()}
 async function write(fn){busy=true;err="";draw();try{await fn()}catch(e){err="Não foi possível salvar. Verifique a internet e tente novamente."}busy=false;draw()}
 const newMatch=()=>write(()=>db.doc("match/current").set({host:uid,m:Date.now(),seed:Math.random()*1e9|0}));
 const restart=()=>ask("Tem certeza de que deseja reiniciar o jogo? Todo o progresso atual será perdido.","SIM, REINICIAR","NÃO, CONTINUAR",()=>{back1=null;newMatch()});
-const save=(p,ans,at)=>write(()=>db.doc("players/"+uid).set({m:M.m,p,ans,at}));
-function pick(p){const s=seats();if(busy||s[p]||s.every(Boolean))return;save(p,[],Date.now())}
-const free=p=>ask("Liberar o personagem "+NAMES[p]+"?","SIM, LIBERAR","NÃO, CONTINUAR",()=>{const x=seats()[p];if(x)write(()=>db.doc("players/"+x.id).delete())});
+const save=(p,ans,at,ready=true,n=seats()[p].n)=>write(()=>db.doc("players/"+uid).set({m:M.m,p,ans,at,ready,n}));
+const ready=()=>{const s=seats(),p=s.findIndex(x=>x&&x.id===uid);if(!busy&&!M.order&&p>=0)save(p,[],s[p].at,!s[p].ready)};
+const leave=()=>{if(!busy&&!M.order)write(()=>db.doc("players/"+uid).delete())};
+const allReady=s=>s.some(Boolean)&&s.every(x=>!x||x.ready===true);
+function begin(){const s=seats();if(busy||!owner||M.order||!allReady(s))return;const order={};s.forEach((x,p)=>{if(x)order[p]=x.id});write(()=>db.doc("match/current").set({...M,order}))}
+function join(){if(busy||M.order)return;const n=(prompt("Digite seu nome:")||"").trim().slice(0,20);if(!n)return;const s=seats(),me=s.findIndex(x=>x&&x.id===uid);
+ if(s.some(x=>x&&x.id!==uid&&String(x.n).toLowerCase()===n.toLowerCase())){err="Esse nome já está na sala. Escolha outro.";return draw()}
+ const p=me>=0?me:s.indexOf(null);if(p<0){err="A sala está cheia.";return draw()}save(p,[],me>=0?s[me].at:Date.now(),false,n)}
+const free=p=>ask("Remover "+(seats()[p]||{}).n+" da sala?","SIM, REMOVER","NÃO, CONTINUAR",()=>{const x=seats()[p];if(x)write(()=>db.doc("players/"+x.id).delete())});
 function answer(i){const s=seats(),t=turn(s);if(busy||!t)return;const x=s[t[0]];if(x.id!==uid)return;const q=back1??t[1],ans=[...x.ans];ans[q]=i;back1=null;beep();save(t[0],ans,x.at)}
 const back=q=>ask("Deseja realmente voltar à pergunta anterior?","SIM, VOLTAR","NÃO, CONTINUAR",()=>{back1=q-1;draw()});
 const tools=()=>`${owner?`<button ${busy?"disabled":""} onclick="restart()">REINICIAR JOGO</button>`:""}<button onclick="sound=!sound;draw()">Som: ${sound?"ligado":"desligado"}</button>`;
@@ -129,22 +228,27 @@ function view(){
  const title="<h1>JOGO DO MILHÃO</h1>";
  if(!db)return title+`<p>${loading?"Conectando…":"Não foi possível conectar. Verifique a internet e abra o link no Chrome."}</p>`;
  if(M===undefined||!P)return title+"<p>Carregando a partida…</p>";
- if(!M)return title+(owner?`<button class="main" ${busy?"disabled":""} onclick="newMatch()">INICIAR</button>`:"<p>Aguardando o dono do jogo iniciar a partida…</p>");
+ if(!M)return title+(owner?`<button class="main" ${busy?"disabled":""} onclick="newMatch()">CRIAR SALA</button>`:"<p>Aguardando o dono do jogo criar a sala…</p>");
  if(qm!==M.m){Q=build(M.seed);qm=M.m;back1=null}
  const s=seats(),me=s.findIndex(x=>x&&x.id===uid);
- if(!s.every(Boolean))return title+`<h2>Escolha seu personagem</h2>${NAMES.map((n,p)=>`<button class="${p===me?"sel":""}" ${s[p]||busy?"disabled":""} onclick="pick(${p})">${n}${p===me?" (você)":s[p]?" (ocupado)":""}</button>${owner&&s[p]&&p!==me?`<button onclick="free(${p})">Liberar ${n}</button>`:""}`).join("")}<p>${s.filter(Boolean).length} de 6 jogadores entraram. A partida começa quando todos entrarem.</p>${tools()}`;
+ if(!M.order){const n=s.filter(Boolean).length,r=s.filter(x=>x&&x.ready).length;
+  return title+`<h2>Sala de espera</h2>${s.map((x,p)=>x?`<div class="row"><span>${NAMES[p]}${p===me?" (você)":""}</span><span>${x.ready?"✅ Pronto":"⏳ Aguardando"}</span></div>${owner&&p!==me?`<button onclick="free(${p})">Remover ${NAMES[p]}</button>`:""}`:"").join("")}
+  <button ${busy||(me<0&&n>=15)?"disabled":""} onclick="join()">${me>=0?"MUDAR NOME":"ENTRAR COM MEU NOME"}</button>
+  <p>${n} na sala, ${r} prontos.</p>
+  ${me>=0?`<button class="main" ${busy?"disabled":""} onclick="ready()">${s[me].ready?"CANCELAR PRONTO":"PRONTO"}</button><button ${busy?"disabled":""} onclick="leave()">SAIR DA SALA</button>`:""}
+  ${owner?`<button class="main" ${allReady(s)&&!busy?"":"disabled"} onclick="begin()">INICIAR PARTIDA</button>`:"<p>O dono inicia quando todos na sala estiverem prontos.</p>"}${tools()}`}
  const t=turn(s);
  if(t){const[p,cur]=t;
-  if(p!==me)return`<h2>Aguardando ${NAMES[p]}…</h2><p>Rodada ${cur+1} de 10</p><p>${me<0?"A partida já está completa. Você está só assistindo.":"Você é "+NAMES[me]+"."}</p>${tools()}`;
+  if(p!==me)return`<h2>Aguardando ${NAMES[p]}…</h2><p>Rodada ${cur+1} de 10</p><p>${me<0?"A partida já começou. Você está só assistindo.":"Você é "+NAMES[me]+"."}</p>${tools()}`;
   const q=back1??cur,[txt,o]=Q[p][q],a=s[p].ans[q];
   return`<h2>Sua vez, ${NAMES[p]}!</h2><div>Pergunta ${q+1} de 10, nível: ${LV[q>>1]}</div><div class="bar"><i style="width:${(q+1)*10}%"></i></div><p>Vale <b>${money(PRIZE[q])}</b></p><div class="q">${txt}</div>
   ${o.map((x,i)=>`<button class="opt ${i===a?"sel":""}" ${busy?"disabled":""} onclick="answer(${i})">${"ABCD"[i]}) ${x}</button>`).join("")}
   ${back1!==null?`<button class="main" onclick="back1=null;draw()">MANTER E VOLTAR À RODADA ATUAL</button>`:""}<button ${q&&!busy?"":"disabled"} onclick="back(${q})">VOLTAR À PERGUNTA ANTERIOR</button>${tools()}`}
  const hits=p=>Q[p].filter((x,q)=>s[p].ans[q]===x[2]).length,score=p=>Q[p].reduce((n,x,q)=>n+(s[p].ans[q]===x[2]?PRIZE[q]:0),0),key=p=>score(p)*100+hits(p);
- const r=[0,1,2,3,4,5].sort((a,b)=>key(b)-key(a)),w=r.filter(p=>key(p)===key(r[0]));
+ const ids=NAMES.map((n,p)=>p).filter(p=>s[p]),r=[...ids].sort((a,b)=>key(b)-key(a)),w=r.filter(p=>key(p)===key(r[0]));
  return`<h2>Ranking final</h2><div class="q">🏆 ${w.length>1?"Empate entre":"Vencedor(a):"} <b>${w.map(p=>NAMES[p]).join(" e ")}</b></div>
  ${r.map(p=>`<div class="row"><span>${r.findIndex(j=>key(j)===key(p))+1}. ${NAMES[p]} (${hits(p)} acertos)</span><b>${money(score(p))}</b></div>`).join("")}
- <h2>Gabarito</h2>${NAMES.map((n,p)=>`<h2>${n}</h2><p>${hits(p)} acertos, ${money(score(p))}</p>${Q[p].map(([x,o,c],q)=>`<div class="row"><span><b>Pergunta ${q+1}:</b> ${x}<br>Escolhida: ${alt(o,s[p].ans[q])}<br>Correta: ${alt(o,c)}</span><b>${s[p].ans[q]===c?"✓ Acerto":"✗ Erro"}</b></div>`).join("")}`).join("")}${tools()}`}
+ <h2>Gabarito</h2>${ids.map(p=>`<h2>${NAMES[p]}</h2><p>${hits(p)} acertos, ${money(score(p))}</p>${Q[p].map(([x,o,c],q)=>`<div class="row"><span><b>Pergunta ${q+1}:</b> ${x}<br>Escolhida: ${alt(o,s[p].ans[q])}<br>Correta: ${alt(o,c)}</span><b>${s[p].ans[q]===c?"✓ Acerto":"✗ Erro"}</b></div>`).join("")}`).join("")}${tools()}`}
 function draw(){$("app").innerHTML=view()+(err?`<p role="alert">${err}</p>`:"")}
 const CONFIG={apiKey:"AIzaSyADEECURM-I0Si6H4QhHoAv9lkVwy9jPcg",authDomain:"jogo-do-milhao-3434d.firebaseapp.com",projectId:"jogo-do-milhao-3434d",storageBucket:"jogo-do-milhao-3434d.firebasestorage.app",messagingSenderId:"516525898847",appId:"1:516525898847:web:625c271390c80c41ea2fea"};
 async function init(){draw();try{firebase.initializeApp(CONFIG);uid=(await firebase.auth().signInAnonymously()).user.uid;db=firebase.firestore()}catch(e){console.error(e)}
