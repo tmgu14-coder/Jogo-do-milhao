@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jogo do Milhão</title>
+<meta name="claude:search" content="Jogo de perguntas e respostas em português para seis jogadores, no estilo de programa de TV. Cada um responde dez perguntas de conhecimentos gerais, cada vez mais difíceis, valendo até um milhão. Visual azul-escuro e dourado.">
+<style>
+:root{color-scheme:dark;--bg:#050a1f;--p:#0f1d55;--g:#f4c34a;--t:#f7f5ff;--ok:#178a50;--no:#b32d3e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#172a78,var(--bg) 55%,#000);color:var(--t);font:17px/1.4 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 14px;text-align:center}
+h1,h2{font-family:Georgia,serif;color:var(--g);margin:.4em 0}
+h1{font-size:clamp(2.4rem,11vw,4rem);line-height:1.05;margin:14vh 0 .6em}
+button{font:inherit;font-weight:600;color:var(--t);background:var(--p);border:2px solid var(--g);border-radius:40px;padding:12px 18px;margin:5px 0;width:100%;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid #fff}
+.main{background:var(--g);color:#140d00}
+.q{border:3px double var(--g);border-radius:18px;background:#000b;padding:24px 14px;margin:12px 0;font-size:1.3rem}
+.opt{text-align:left}
+.opt:disabled{opacity:1}
+.sel{background:#8a6500}
+.ok{background:var(--ok);animation:pop .5s}
+.no{background:var(--no);animation:shake .4s}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 4px;border-bottom:1px solid #f4c34a44;text-align:left}
+.bar{height:8px;background:#fff2;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g)}
+dialog{background:var(--p);color:var(--t);border:2px solid var(--g);border-radius:18px;max-width:340px;text-align:center}
+dialog::backdrop{background:#000c}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="dlg"><p id="msg"></p><button id="yes" class="main"></button><button id="no"></button></dialog>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const NAMES=["Gustavo","Hygor","Lara","Kaká","Ana","Guilherme"];
+const PRIZE=[1000,2000,5000,10000,20000,50000,80000,132000,200000,500000];
+const LV=["Muito fácil","Fácil","Média","Difícil","Muito difícil"];
+// pergunta|correta|erradas
+const BANK=[
+`Qual é a capital do Brasil?|Brasília|Rio de Janeiro|São Paulo|Salvador
+Quantos dias tem uma semana?|7|5|6|8
+Qual animal é conhecido como o melhor amigo do homem?|Cachorro|Gato|Cavalo|Papagaio
+De que cor é o céu em um dia sem nuvens?|Azul|Verde|Vermelho|Amarelo
+Quanto é 5 + 3?|8|6|7|9
+Qual destes animais mia?|Gato|Vaca|Pato|Ovelha
+Quantos meses tem um ano?|12|10|11|13
+Qual é a estrela no centro do Sistema Solar?|Sol|Sírius|Polaris|Vega
+Que inseto produz mel?|Abelha|Formiga|Mosca|Borboleta
+Quantos lados tem um triângulo?|3|4|5|6
+Qual é o idioma oficial do Brasil?|Português|Espanhol|Inglês|Francês
+Em que estado físico está o gelo?|Sólido|Líquido|Gasoso|Plasma`,
+`Qual é o maior oceano do planeta?|Pacífico|Atlântico|Índico|Ártico
+Quem pintou a Mona Lisa?|Leonardo da Vinci|Michelangelo|Van Gogh|Picasso
+Em que continente fica a maior parte do Egito?|África|Ásia|Europa|Oceania
+Qual planeta é conhecido como Planeta Vermelho?|Marte|Júpiter|Vênus|Saturno
+Quantos jogadores um time de futebol tem em campo no início do jogo?|11|9|10|12
+Qual é a capital da França?|Paris|Londres|Roma|Madri
+Que gás as plantas absorvem na fotossíntese?|Gás carbônico|Nitrogênio|Hélio|Hidrogênio
+Qual é o maior mamífero do mundo?|Baleia-azul|Elefante-africano|Girafa|Cachalote
+Quem criou a Turma da Mônica?|Mauricio de Sousa|Ziraldo|Monteiro Lobato|Henfil
+Em que ano a frota de Cabral chegou ao Brasil?|1500|1492|1530|1822
+Quantos minutos há em duas horas?|120|100|140|200
+Qual é a moeda oficial do Japão?|Iene|Yuan|Won|Dólar`,
+`Qual é o símbolo químico do ouro?|Au|Ag|Or|Fe
+Em que ano o ser humano pisou na Lua pela primeira vez?|1969|1961|1972|1959
+Quem escreveu “Dom Casmurro”?|Machado de Assis|José de Alencar|Jorge Amado|Eça de Queirós
+Qual é a capital da Austrália?|Camberra|Sydney|Melbourne|Perth
+Qual é o maior órgão do corpo humano?|Pele|Fígado|Pulmão|Cérebro
+Em que ano foi proclamada a República no Brasil?|1889|1822|1888|1930
+Qual é a raiz quadrada de 144?|12|11|14|16
+Qual é o menor país do mundo em área?|Vaticano|Mônaco|San Marino|Liechtenstein
+Que organela produz a maior parte do ATP em células animais?|Mitocôndria|Ribossomo|Núcleo|Lisossomo
+Em que país ficam as ruínas de Machu Picchu?|Peru|México|Bolívia|Chile
+Quem formulou a teoria da relatividade?|Albert Einstein|Isaac Newton|Niels Bohr|Galileu Galilei
+Quantos ossos tem, em geral, um ser humano adulto?|206|186|226|306`,
+`Em que ano caiu o Muro de Berlim?|1989|1985|1991|1979
+Qual é o elemento mais abundante, em massa, na crosta terrestre?|Oxigênio|Silício|Alumínio|Ferro
+Quem pintou o teto da Capela Sistina?|Michelangelo|Rafael|Donatello|Caravaggio
+Qual é a capital do Canadá?|Ottawa|Toronto|Vancouver|Montreal
+Em que ano começou a Revolução Francesa?|1789|1776|1799|1815
+Quem escreveu “Grande Sertão: Veredas”?|Guimarães Rosa|Graciliano Ramos|Euclides da Cunha|Erico Verissimo
+Qual é o número atômico do carbono?|6|8|12|14
+Que tratado de 1494 dividiu terras entre Portugal e Espanha?|Tordesilhas|Madri|Utrecht|Santo Ildefonso
+Qual é o ponto mais alto do Brasil?|Pico da Neblina|Pico da Bandeira|Pico 31 de Março|Monte Roraima
+Quem descobriu a penicilina?|Alexander Fleming|Louis Pasteur|Robert Koch|Edward Jenner
+Qual rio atravessa a cidade de Bagdá?|Tigre|Eufrates|Nilo|Jordão
+Em que ano foi promulgada a atual Constituição brasileira?|1988|1985|1967|1994`,
+`Qual é a capital do Cazaquistão?|Astana|Almaty|Tashkent|Bishkek
+Em que ano os otomanos conquistaram Constantinopla?|1453|1492|1204|1517
+Qual é o símbolo químico do tungstênio?|W|Tu|Tg|Tn
+Quem compôs a ópera “O Guarani”?|Carlos Gomes|Villa-Lobos|Chiquinha Gonzaga|Ernesto Nazareth
+Qual é o lago mais profundo do mundo?|Baikal|Tanganica|Superior|Titicaca
+Quem foi o primeiro imperador romano?|Augusto|Júlio César|Nero|Tibério
+Que partícula J. J. Thomson descobriu em 1897?|Elétron|Próton|Nêutron|Pósitron
+O que encerrou a Guerra dos Trinta Anos, em 1648?|Paz de Vestfália|Tratado de Utrecht|Paz de Augsburgo|Congresso de Viena
+Quem foi a primeira pessoa a ganhar dois Prêmios Nobel?|Marie Curie|Linus Pauling|John Bardeen|Frederick Sanger
+Qual é o menor osso do corpo humano?|Estribo|Martelo|Bigorna|Vômer
+Em que ano ocorreu a Conjuração Baiana (Revolta dos Alfaiates)?|1798|1789|1817|1824
+Qual é a capital do Butão?|Thimphu|Katmandu|Daca|Vientiane`];
+const $=id=>document.getElementById(id),money=n=>"R$ "+n.toLocaleString("pt-BR");
+let db=null,uid,owner=false,M,P,sound=true,busy=false,back1=null,err="",ac,Q,qm,loading=true;
+function build(seed){let a=seed>>>0;const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const mix=x=>{x=[...x];for(let i=x.length-1;i>0;i--){const j=rnd()*(i+1)|0;[x[i],x[j]]=[x[j],x[i]]}return x};
+ const L=BANK.map(b=>mix(b.split("\n")));
+ return NAMES.map((_,p)=>Array.from({length:10},(_,q)=>{const [t,...o]=L[q>>1][p*2+q%2].split("|"),m=mix(o);return[t,m,m.indexOf(o[0])]}))}
+function seats(){const s=Array(6).fill(null);if(M&&P)P.filter(x=>x.m===M.m&&NAMES[x.p]&&Array.isArray(x.ans)).sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1)).forEach(x=>{s[x.p]=s[x.p]||x});return s}
+const done=(x,q)=>[0,1,2,3].includes(x.ans[q]);
+function turn(s){for(let q=0;q<10;q++)for(let p=0;p<6;p++)if(!done(s[p],q))return[p,q];return null}
+function beep(){if(!sound)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440;g.gain.value=.1;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.09)}catch(e){}}
+function ask(msg,yes,no,fn){$("msg").textContent=msg;$("yes").textContent=yes;$("no").textContent=no;$("yes").onclick=()=>{$("dlg").close();fn()};$("no").onclick=()=>$("dlg").close();$("dlg").showModal()}
+async function write(fn){busy=true;err="";draw();try{await fn()}catch(e){err="Não foi possível salvar. Verifique a internet e tente novamente."}busy=false;draw()}
+const newMatch=()=>write(()=>db.doc("match/current").set({host:uid,m:Date.now(),seed:Math.random()*1e9|0}));
+const restart=()=>ask("Tem certeza de que deseja reiniciar o jogo? Todo o progresso atual será perdido.","SIM, REINICIAR","NÃO, CONTINUAR",()=>{back1=null;newMatch()});
+const save=(p,ans,at)=>write(()=>db.doc("players/"+uid).set({m:M.m,p,ans,at}));
+function pick(p){const s=seats();if(busy||s[p]||s.every(Boolean))return;save(p,[],Date.now())}
+const free=p=>ask("Liberar o personagem "+NAMES[p]+"?","SIM, LIBERAR","NÃO, CONTINUAR",()=>{const x=seats()[p];if(x)write(()=>db.doc("players/"+x.id).delete())});
+function answer(i){const s=seats(),t=turn(s);if(busy||!t)return;const x=s[t[0]];if(x.id!==uid)return;const q=back1??t[1],ans=[...x.ans];ans[q]=i;back1=null;beep();save(t[0],ans,x.at)}
+const back=q=>ask("Deseja realmente voltar à pergunta anterior?","SIM, VOLTAR","NÃO, CONTINUAR",()=>{back1=q-1;draw()});
+const tools=()=>`${owner?`<button ${busy?"disabled":""} onclick="restart()">REINICIAR JOGO</button>`:""}<button onclick="sound=!sound;draw()">Som: ${sound?"ligado":"desligado"}</button>`;
+const alt=(o,i)=>"ABCD"[i]+") "+o[i];
+function view(){
+ const title="<h1>JOGO DO MILHÃO</h1>";
+ if(!db)return title+`<p>${loading?"Conectando…":"Não foi possível conectar. Verifique a internet e abra o link no Chrome."}</p>`;
+ if(M===undefined||!P)return title+"<p>Carregando a partida…</p>";
+ if(!M)return title+(owner?`<button class="main" ${busy?"disabled":""} onclick="newMatch()">INICIAR</button>`:"<p>Aguardando o dono do jogo iniciar a partida…</p>");
+ if(qm!==M.m){Q=build(M.seed);qm=M.m;back1=null}
+ const s=seats(),me=s.findIndex(x=>x&&x.id===uid);
+ if(!s.every(Boolean))return title+`<h2>Escolha seu personagem</h2>${NAMES.map((n,p)=>`<button class="${p===me?"sel":""}" ${s[p]||busy?"disabled":""} onclick="pick(${p})">${n}${p===me?" (você)":s[p]?" (ocupado)":""}</button>${owner&&s[p]&&p!==me?`<button onclick="free(${p})">Liberar ${n}</button>`:""}`).join("")}<p>${s.filter(Boolean).length} de 6 jogadores entraram. A partida começa quando todos entrarem.</p>${tools()}`;
+ const t=turn(s);
+ if(t){const[p,cur]=t;
+  if(p!==me)return`<h2>Aguardando ${NAMES[p]}…</h2><p>Rodada ${cur+1} de 10</p><p>${me<0?"A partida já está completa. Você está só assistindo.":"Você é "+NAMES[me]+"."}</p>${tools()}`;
+  const q=back1??cur,[txt,o]=Q[p][q],a=s[p].ans[q];
+  return`<h2>Sua vez, ${NAMES[p]}!</h2><div>Pergunta ${q+1} de 10, nível: ${LV[q>>1]}</div><div class="bar"><i style="width:${(q+1)*10}%"></i></div><p>Vale <b>${money(PRIZE[q])}</b></p><div class="q">${txt}</div>
+  ${o.map((x,i)=>`<button class="opt ${i===a?"sel":""}" ${busy?"disabled":""} onclick="answer(${i})">${"ABCD"[i]}) ${x}</button>`).join("")}
+  ${back1!==null?`<button class="main" onclick="back1=null;draw()">MANTER E VOLTAR À RODADA ATUAL</button>`:""}<button ${q&&!busy?"":"disabled"} onclick="back(${q})">VOLTAR À PERGUNTA ANTERIOR</button>${tools()}`}
+ const hits=p=>Q[p].filter((x,q)=>s[p].ans[q]===x[2]).length,score=p=>Q[p].reduce((n,x,q)=>n+(s[p].ans[q]===x[2]?PRIZE[q]:0),0),key=p=>score(p)*100+hits(p);
+ const r=[0,1,2,3,4,5].sort((a,b)=>key(b)-key(a)),w=r.filter(p=>key(p)===key(r[0]));
+ return`<h2>Ranking final</h2><div class="q">🏆 ${w.length>1?"Empate entre":"Vencedor(a):"} <b>${w.map(p=>NAMES[p]).join(" e ")}</b></div>
+ ${r.map(p=>`<div class="row"><span>${r.findIndex(j=>key(j)===key(p))+1}. ${NAMES[p]} (${hits(p)} acertos)</span><b>${money(score(p))}</b></div>`).join("")}
+ <h2>Gabarito</h2>${NAMES.map((n,p)=>`<h2>${n}</h2><p>${hits(p)} acertos, ${money(score(p))}</p>${Q[p].map(([x,o,c],q)=>`<div class="row"><span><b>Pergunta ${q+1}:</b> ${x}<br>Escolhida: ${alt(o,s[p].ans[q])}<br>Correta: ${alt(o,c)}</span><b>${s[p].ans[q]===c?"✓ Acerto":"✗ Erro"}</b></div>`).join("")}`).join("")}${tools()}`}
+function draw(){$("app").innerHTML=view()+(err?`<p role="alert">${err}</p>`:"")}
+const CONFIG={apiKey:"AIzaSyADEECURM-I0Si6H4QhHoAv9lkVwy9jPcg",authDomain:"jogo-do-milhao-3434d.firebaseapp.com",projectId:"jogo-do-milhao-3434d",storageBucket:"jogo-do-milhao-3434d.firebasestorage.app",messagingSenderId:"516525898847",appId:"1:516525898847:web:625c271390c80c41ea2fea"};
+async function init(){draw();try{firebase.initializeApp(CONFIG);uid=(await firebase.auth().signInAnonymously()).user.uid;db=firebase.firestore()}catch(e){console.error(e)}
+ loading=false;draw();if(!db)return;
+ const fail=()=>{err="A conexão com a partida falhou. Feche e abra o jogo novamente.";draw()};
+ db.doc("match/current").onSnapshot(n=>{M=n.exists?n.data():null;owner=!M||M.host===uid;draw()},fail);
+ db.collection("players").onSnapshot(n=>{P=n.docs.map(d=>({...d.data(),id:d.id}));draw()},fail)}
+init();
+</script>
+</body>
+</html>
